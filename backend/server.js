@@ -7,11 +7,12 @@ import User from "./Model/User.js";
 import authMiddleware from "./authMiddleware.js";
 import jwt from "jsonwebtoken";
 import Product from "./Model/Products.js";
+import Cart from "./Model/Cart.js";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 app.use(express.json());
 app.use(cors());
 
@@ -99,6 +100,56 @@ app.get("/api/products", async (req, res) => {
   }
 });
 
+app.get("/api/carts", async (req, res) => {
+  try {
+    const cartProducts = await Cart.find().select("quantity");
+    const cartCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
+    res.status(200).json({ cartCount });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Failed to load cart count." });
+  }
+});
+
+app.post("/api/carts/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { quantity } = req.body;
+
+    const product = await Product.findById(id);
+    if (!product) {
+      return res.status(404).json({
+        message: "Product ID not found",
+      });
+    }
+
+    let cartProduct = await Cart.findOne({
+      productId: id,
+    });
+    if (cartProduct) {
+      cartProduct.quantity += quantity;
+      await cartProduct.save();
+    } else {
+      cartProduct = await Cart.create({
+        productId: id,
+        quantity,
+      });
+    }
+
+    const cartProducts = await Cart.find().select("quantity");
+    const cartCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
+
+    res.status(201).json({
+      item: cartProduct,
+      cartCount,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGODB_URL);

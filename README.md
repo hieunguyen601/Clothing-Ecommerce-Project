@@ -44,3 +44,17 @@ A full-stack fashion e-commerce website built with **React, TypeScript, Express.
 ## Project Status
 
 🚧 **Currently in development.** More features will be added as development progresses.
+
+## Run locally
+
+Start MongoDB, then create `backend/.env` from `backend/.env.example` and set
+`MONGODB_URL` and `SECRET_KEY`. Create `frontend/.env` from
+`frontend/.env.example`.
+
+Run `npm install` and `npm run dev` in `backend`, then do the same in `frontend`
+using a second terminal. Open the URL printed by Vite.
+
+The example configuration uses API port **3001**. Keep `PORT` in `backend/.env`
+and `VITE_API_URL` in `frontend/.env` aligned. Restart the backend after changing
+its environment. If another project already uses the API port, choose a free
+port in both files.
