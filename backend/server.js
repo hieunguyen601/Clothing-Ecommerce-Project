@@ -92,7 +92,17 @@ app.post("/api/signin", async (req, res) => {
 
 app.get("/api/products", async (req, res) => {
   try {
-    const result = await Product.find();
+    const { category } = req.query;
+    const allowedCategories = ["men", "women", "kids", "accessories"];
+
+    if (
+      category !== undefined &&
+      (typeof category !== "string" || !allowedCategories.includes(category))
+    ) {
+      return res.status(400).json({ message: "Invalid category" });
+    }
+    const filter = category ? { category } : {};
+    const result = await Product.find(filter);
     res.status(200).json(result);
   } catch (error) {
     console.error(error);
@@ -103,7 +113,10 @@ app.get("/api/products", async (req, res) => {
 app.get("/api/carts", async (req, res) => {
   try {
     const cartProducts = await Cart.find().select("quantity");
-    const cartCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
+    const cartCount = cartProducts.reduce(
+      (total, item) => total + item.quantity,
+      0,
+    );
     res.status(200).json({ cartCount });
   } catch (error) {
     console.error(error);
@@ -137,7 +150,10 @@ app.post("/api/carts/:id", async (req, res) => {
     }
 
     const cartProducts = await Cart.find().select("quantity");
-    const cartCount = cartProducts.reduce((total, item) => total + item.quantity, 0);
+    const cartCount = cartProducts.reduce(
+      (total, item) => total + item.quantity,
+      0,
+    );
 
     res.status(201).json({
       item: cartProduct,
