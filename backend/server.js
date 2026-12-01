@@ -124,10 +124,93 @@ app.get("/api/carts", async (req, res) => {
   }
 });
 
+app.get("/api/fullCart", async (req, res) => {
+  try {
+    const fullCart = await Cart.find().populate(
+      "productId",
+      "title price images brand",
+    );
+    res.status(200).json(fullCart);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+app.patch("/api/fullCart/:id/decrease", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const item = await Cart.findById(id);
+    if (!item) {
+      return res.status(404).json({
+        message: "Item not found.",
+      });
+    }
+
+    if (item.quantity > 1) {
+      item.quantity -= 1;
+      await item.save();
+    } else {
+      await Cart.findByIdAndDelete(id);
+    }
+
+    res.status(200).json({
+      message: "Delete item successfully.",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+app.patch("/api/fullCart/:id/increase", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const item = await Cart.findById(id);
+
+    if (!item) {
+      return res.status(404).json({
+        message: "Item not found.",
+      });
+    }
+
+    item.quantity += 1;
+    await item.save();
+    res.status(200).json({
+      message: "Add item successfully.",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
+app.patch("/api/fullCart/:id/remove", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    await Cart.findByIdAndDelete(id);
+    res.status(200).json({
+      message: "Remove item successfully.",
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+});
+
 app.post("/api/carts/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    const { quantity } = req.body;
+    const { quantity, sizes, color } = req.body;
 
     const product = await Product.findById(id);
     if (!product) {
@@ -146,6 +229,8 @@ app.post("/api/carts/:id", async (req, res) => {
       cartProduct = await Cart.create({
         productId: id,
         quantity,
+        sizes,
+        color,
       });
     }
 
@@ -166,6 +251,7 @@ app.post("/api/carts/:id", async (req, res) => {
     });
   }
 });
+
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGODB_URL);

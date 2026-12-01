@@ -13,6 +13,16 @@ const cartSchema = new mongoose.Schema({
     default: 1,
     validate: Number.isInteger,
   },
+  sizes: {
+    type: String,
+    default: "M",
+    required: true,
+  },
+  color: {
+    type: String,
+    default: "White",
+    required: true,
+  },
 });
 
 const Cart = mongoose.model("Cart", cartSchema);
