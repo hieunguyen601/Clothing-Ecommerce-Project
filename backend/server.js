@@ -36,7 +36,6 @@ app.post("/api/signup", async (req, res) => {
 
     res.status(201).json({
       message: "Signed up account successfully!",
-      data: user,
     });
   } catch (error) {
     console.error(error);
@@ -171,6 +170,7 @@ app.patch("/api/fullCart/:id/increase", async (req, res) => {
   try {
     const { id } = req.params;
     const item = await Cart.findById(id);
+    const product = await Product.findById(item.productId);
 
     if (!item) {
       return res.status(404).json({
@@ -178,6 +178,15 @@ app.patch("/api/fullCart/:id/increase", async (req, res) => {
       });
     }
 
+    if (!product) {
+      return res.status(404).json({ message: "Product not found." });
+    }
+
+    if (item.quantity + 1 > (product.stock ?? 0)) {
+      return res.status(400).json({
+        message: "Quantity cannot exceed available stock",
+      });
+    }
     item.quantity += 1;
     await item.save();
     res.status(200).json({
